@@ -1,0 +1,51 @@
+server:
+  port: 8080
+
+spring:
+  config:
+    import: "optional:file:./.env[.properties],optional:file:../.env[.properties]"
+  application:
+    name: guardian-web
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3307/guardian?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Ho_Chi_Minh}
+    username: ${DB_USER:guardian}
+    password: ${DB_PASSWORD:guardian123}
+  jpa:
+    hibernate:
+      ddl-auto: none            # schema do Flyway quản lý (V1__, V2__...), Hibernate không tự tạo bảng
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc.time_zone: Asia/Ho_Chi_Minh
+    show-sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    time-zone: Asia/Ho_Chi_Minh
+    default-property-inclusion: non_null
+
+app:
+  ai:
+    gemini-api-key: ${GEMINI_API_KEY:}
+    gemini-model: ${GUARDIAN_GEMINI_MODEL:gemini-3.1-flash-lite}
+    api-key: ${GUARDIAN_AI_API_KEY:${OPENAI_API_KEY:}}
+    base-url: ${GUARDIAN_AI_BASE_URL:https://api.openai.com/v1}
+    model: ${GUARDIAN_AI_MODEL:gpt-4o-mini}
+  cors-origins: ${APP_CORS_ORIGINS:http://localhost:5173}
+  otp:
+    dev-mode: true              # true = trả mã OTP trong response (giả lập, KHÔNG dùng khi chạy thật)
+    ttl-seconds: 300
+    resend-seconds: 60
+    max-attempts: 5
+  auth:
+    token-days: 30
+  shipping-fee: 0             # web Guardian đang chạy "FREESHIP đơn từ 0đ"; đổi lại nếu hết chương trình
+  skin-scanner-key: ${GUARDIAN_SKIN_SCANNER_KEY:}
+  demo-mode: ${GUARDIAN_DEMO_MODE:true}             # true = cho phép nút mô phỏng nhân viên cửa hàng (chuyển trạng thái, báo hết hàng)
+  pickup-hold-hour: 20          # mã nhận được giữ đến 20:00 ngày hôm sau
+
+logging:
+  level:
+    com.guardian.web: DEBUG
